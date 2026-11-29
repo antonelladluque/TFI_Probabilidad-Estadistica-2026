@@ -55,6 +55,8 @@ TFI_Probabilidad-Estadistica-2026/
 │   └── parametros.json             # Diccionario de parámetros poblacionales (Parte 2)
 ├── notebooks/
 │   └── tfi_legajo_XXXXX.ipynb      # Notebook principal (una sección Markdown por Parte)
+├── scripts/
+│   └── validar_roles.py            # Verificación de roles, N y P(B)
 ├── figuras/                        # Gráficos exportados con plt.savefig(..., dpi=150)
 └── informe/
     └── informe_tfi.tex             # Fuente LaTeX del informe final
@@ -80,4 +82,4 @@ La base tiene una sola hoja (`Estimaciones`), 162.041 filas y 12 columnas. No ll
 
 **Limpieza aplicada en la validación:** `99` y `999` → `np.nan` en las cuatro columnas numéricas; los ceros en `Rendimiento (Kg/Ha)`, `Sup. Cosechada (Ha)`, `Producción (Tn)` y `Sup. Sembrada (Ha)` también se tratan como "sin dato"; se eliminan las filas con falta en las variables de los roles.
 
-**Resultado verificado con script rápido:** `N = 3031` filas limpias (≥ 500) y `P(B) = 1102/3031 = 36,36 %` (entre 2 % y 50 %). `P(B)` por `G`: Cereales 55,8 %, Oleaginosas 22,5 %, Otros cultivos 11,8 %. `P(B)` por `o_3`: Baja 36,1 %, Media 66,7 %, Alta 71,4 %. `U`: 322 unidades, mediana 10 filas por unidad (máximo 13 casos con `B`). Sin nulos en las variables de los roles.
+**Resultado verificado con `scripts/validar_roles.py`:** `N = 3031` filas limpias (≥ 500) y `P(B) = 1102/3031 = 36,36 %` (entre 2 % y 50 %). `P(B)` por `G`: Cereales 55,8 %, Oleaginosas 22,5 %, Otros cultivos 11,8 %. `P(B)` por `o_3`: Baja 36,1 %, Media 66,7 %, Alta 71,4 %. `U`: 322 unidades, mediana 10 filas por unidad (máximo 13 casos con `B`). Sin nulos en las variables de los roles.
