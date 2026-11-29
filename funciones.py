@@ -11,9 +11,8 @@ from datetime import datetime
 import numpy as np
 import pandas as pd
 
-# TODO: reemplazar por el numero de legajo real antes de ejecutar simulaciones.
-TU_LEGAJO = 0
-SEMILLA = TU_LEGAJO
+# Semilla fija para que las simulaciones sean reproducibles (numero de legajo).
+SEMILLA = 31175
 
 # Codigos de "sin dato" en las columnas numericas de la base.
 CODIGOS_SIN_DATO = [-9, -1, 99, 999, 0]
