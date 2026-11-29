@@ -1,0 +1,7 @@
+# TFI - Probabilidad y Estadistica (UTN F.R. Resistencia)
+# Python 3.10 o superior.
+pandas
+numpy
+matplotlib
+scipy
+openpyxl
