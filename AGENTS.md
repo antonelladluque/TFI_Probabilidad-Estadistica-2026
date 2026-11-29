@@ -58,3 +58,26 @@ TFI_Probabilidad-Estadistica-2026/
 ├── figuras/                        # Gráficos exportados con plt.savefig(..., dpi=150)
 └── informe/
     └── informe_tfi.tex             # Fuente LaTeX del informe final
+
+### Asignación de roles (columnas reales de `datos/estimaciones_agricolas.xlsx`)
+
+La base tiene una sola hoja (`Estimaciones`), 162.041 filas y 12 columnas. No llega con celdas vacías, pero usa códigos de no respuesta `99`/`999` y ceros en las magnitudes. Las campañas van de `1969/70` a `2025/26`: Excel convirtió 12 campañas (2000/01 a 2011/12) y 5 nombres de departamento en fechas, así que hay que normalizarlos antes de filtrar.
+
+**Corte temporal:** `Campana == "2024/25"` (3.161 filas). Es la última campaña completa: `2025/26` tiene solo 1.468 filas y 14 cultivos, es decir, una cosecha aún en curso. No se analizan series de tiempo.
+
+| Rol | Columna real / derivación | Por qué sirve |
+| --- | --- | --- |
+| `X` (continua) | `Rendimiento (Kg/Ha)` | Medida continua de productividad; base de la descriptiva univariada y de la comparación por `G`. |
+| `W` (discreta) | `Sup. Cosechada (Ha)` | Hectáreas enteras cosechadas: conteo discreto por registro. |
+| `G` (nominal, 3) | Derivada de `Cultivo`: `Cereales`, `Oleaginosas`, `Otros cultivos` | `Cultivo` tiene 41 valores; se agrupan por tipo de cultivo para llegar a 3 categorías nominales. |
+| `O` (ordinal, 5) | Derivada de `Sup. Sembrada (Ha)` con `pd.qcut(..., 5)`: `Muy baja`, `Baja`, `Media`, `Alta`, `Muy alta` | Orden natural por superficie; permite frecuencias acumuladas y una partición ordenada. |
+| `B` (binario) | Derivada de `Rendimiento (Kg/Ha) >= 3000` → `alto rendimiento` | Umbral de 3.000 kg/ha: evento frecuente pero no mayoritario, con casos en los tres grupos de `G`. |
+| `U` (agrupamiento) | Derivada de `Provincia` + `Departamento` (`Provincia / Departamento`) | Cada departamento es una subdivisión de su provincia; el par evita mezclar departamentos del mismo nombre en provincias distintas. |
+
+**Variables derivadas en Parte 1:**
+* `w_grupo`: `Sup. Cosechada (Ha)` en 4 intervalos con `pd.cut` (`W1` a `W4`).
+* `o_3`: `O` colapsada en 3 categorías ordenadas (`Baja`, `Media`, `Alta`) con `pd.Categorical(..., ordered=True)`.
+
+**Limpieza aplicada en la validación:** `99` y `999` → `np.nan` en las cuatro columnas numéricas; los ceros en `Rendimiento (Kg/Ha)`, `Sup. Cosechada (Ha)`, `Producción (Tn)` y `Sup. Sembrada (Ha)` también se tratan como "sin dato"; se eliminan las filas con falta en las variables de los roles.
+
+**Resultado verificado con script rápido:** `N = 3031` filas limpias (≥ 500) y `P(B) = 1102/3031 = 36,36 %` (entre 2 % y 50 %). `P(B)` por `G`: Cereales 55,8 %, Oleaginosas 22,5 %, Otros cultivos 11,8 %. `P(B)` por `o_3`: Baja 36,1 %, Media 66,7 %, Alta 71,4 %. `U`: 322 unidades, mediana 10 filas por unidad (máximo 13 casos con `B`). Sin nulos en las variables de los roles.
