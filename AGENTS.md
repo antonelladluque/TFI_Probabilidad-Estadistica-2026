@@ -86,5 +86,5 @@ La base tiene una sola hoja (`Estimaciones`), 162.041 filas y 12 columnas. No ll
 
 ## 5. Forma de trabajar
 
-- haz solo lo que se te pide, no añadas funcionalidades pro tu cuenta
+- haz solo lo que se te pide, no añadas funcionalidades por tu cuenta
 - Al terminar, resume que has cambiado y cualquier decision que deba revisar.
