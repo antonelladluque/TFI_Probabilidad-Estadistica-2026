@@ -42,7 +42,7 @@ Inspeccionar el archivo Excel y asignar los 6 roles asegurando $N \ge 500$ filas
 
 ## 4. Formato de Salida y Estructura del Repositorio
 
-
+```
 TFI_Probabilidad-Estadistica-2026/
 ├── AGENTS.md
 ├── README.md                       # Ficha de la base, semilla y guía de ejecución
@@ -60,7 +60,7 @@ TFI_Probabilidad-Estadistica-2026/
 ├── figuras/                        # Gráficos exportados con plt.savefig(..., dpi=150)
 └── informe/
     └── informe_tfi.tex             # Fuente LaTeX del informe final
-
+```
 ### Asignación de roles (columnas reales de `datos/estimaciones_agricolas.xlsx`)
 
 La base tiene una sola hoja (`Estimaciones`), 162.041 filas y 12 columnas. No llega con celdas vacías, pero usa códigos de no respuesta `99`/`999` y ceros en las magnitudes. Las campañas van de `1969/70` a `2025/26`: Excel convirtió 12 campañas (2000/01 a 2011/12) y 5 nombres de departamento en fechas, así que hay que normalizarlos antes de filtrar.
