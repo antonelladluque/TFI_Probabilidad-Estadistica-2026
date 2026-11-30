@@ -19,6 +19,8 @@ Población de trabajo: `df_pob`, con `N = 3031` filas de la campaña `2024/25`, 
 
 `P(B)` total no cambia (0,3636): la partición no modifica el evento. Lo que cambia es la **información que aporta la partición**.
 
+Las cinco categorías de `O` muestran con más claridad el problema: con `pd.cut(bins=5)` las frecuencias son `2943 / 63 / 18 / 3 / 4`; con `pd.qcut(q=5)` son `607 / 609 / 604 / 606 / 605`. `qcut` produce cinco categorías con masa real sin necesidad de `duplicates="drop"`; el colapso a `o_3` queda `1216 / 604 / 1211` (40,12 % / 19,93 % / 39,95 %). `AGENTS.md` ya describe `O` con `pd.qcut`, así que hoy el notebook es lo único que queda desalineado con esa documentación.
+
 ### Fundamento teórico
 
 - Una variable ordinal tiene **orden natural**, aunque no se pueda medir la distancia exacta entre categorías (`Unidad 1. parte 2.pdf`, p. 12). `Sup. Sembrada (Ha)` es cuantitativa y admite un orden claro por superficie; convertirla en `Baja < Media < Alta` conserva ese orden.
@@ -29,7 +31,7 @@ Población de trabajo: `df_pob`, con `N = 3031` filas de la campaña `2024/25`, 
 
 ### Alcance si se acepta
 
-Actualizar `O` en `funciones.py`, sincronizar `scripts/validar_roles.py` y la sección 4 de `AGENTS.md` (hoy documenta `pd.qcut`), reejecutar el notebook y regenerar `datos/parametros.json` y las figuras. `N`, `K`, `p`, `G`, `B` y `U` no se modifican.
+Actualizar `O` en `funciones.py` y en `scripts/validar_roles.py` (ambos usan `pd.cut` hoy) y reejecutar el notebook. No hace falta tocar `AGENTS.md`: ya documenta `qcut`. `N`, `K`, `p`, `G`, `B` y `U` no se modifican. Sí cambiarán las frecuencias de `O`, la tabla de probabilidad total/Bayes y la figura `parte2_frecuencias_O_W.png`.
 
 ## 2. Decisiones ya aplicadas
 
@@ -55,6 +57,10 @@ Actualizar `O` en `funciones.py`, sincronizar `scripts/validar_roles.py` y la se
 | 18 | No usar Poisson para aproximar `Binomial(100, p)`. | La aproximación requiere `n ≥ 100` y `p ≤ 0,05` (condición del modelo de Poisson, p. 35, y consignas). | `n = 100` se cumple, pero `p = 0,3636 > 0,05`: no aplica. |
 | 19 | Semilla fija `SEMILLA = 31175` y `rng = np.random.default_rng(SEMILLA)` en toda extracción. | Las simulaciones se generan con un generador controlado para que la frecuencia relativa se acerque a la probabilidad teórica (`Unidad 5 _variables_aleatorias_discretas-v2.pdf`, p. 39). | Todas las simulaciones del notebook usan el mismo `rng`; "Reiniciar y ejecutar todo" reproduce los resultados. |
 | 20 | Exportar como máximo 10 gráficos con `plt.savefig(..., dpi=150)`; unir `O` y `W` en una sola figura de dos paneles. | "Ningún gráfico cuenta toda la historia por sí solo": las herramientas visuales se complementan (`Unidad 2.pdf`, p. 29); las consignas fijan el límite de 10 figuras y el `dpi=150`. | El notebook exporta exactamente 10 PNG en `figuras/`; verificación final en la última celda. |
+
+### Verificación de la ejecución
+
+La ejecución completa del notebook en Colab confirmó las decisiones 9, 15, 16 y 20: ningún `assert` falló, `media`/`varianza_pob`/`mediana` coinciden con `numpy`/`pandas` (diferencias `0`, `1,21e-08` y `0`), `pmf_binomial` coincide con `scipy.stats.binom.pmf` (diferencia máxima `1,39e-16`) y se generaron los 10 PNG con `dpi=150`. Estos resultados corresponden al código actual con `pd.cut`; si se acepta el cambio de `O`, hay que volver a verificarlos.
 
 ## 3. Fuentes consultadas
 
