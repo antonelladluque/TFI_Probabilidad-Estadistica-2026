@@ -90,8 +90,8 @@ def preparar(df):
     df["G"] = df["Cultivo"].map(categoria_cultivo)
     df["w_grupo"] = pd.cut(df["Sup. Cosechada (Ha)"], bins=4,
                            labels=["W1", "W2", "W3", "W4"])
-    df["O"] = pd.cut(df["Sup. Sembrada (Ha)"], bins=5,
-                     labels=["Muy baja", "Baja", "Media", "Alta", "Muy alta"])
+    df["O"] = pd.qcut(df["Sup. Sembrada (Ha)"], q=5,
+                      labels=["Muy baja", "Baja", "Media", "Alta", "Muy alta"])
     colapso = {
         "Muy baja": "Baja", "Baja": "Baja", "Media": "Media",
         "Alta": "Alta", "Muy alta": "Alta",
