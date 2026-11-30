@@ -89,7 +89,7 @@ TFI_Probabilidad-Estadistica-2026/
 │   ├── df_pob.csv                    # población limpia (3031 filas)
 │   └── parametros.json               # parámetros poblacionales
 ├── notebooks/
-│   └── tfi_legajo_31175.ipynb        # notebook principal (Partes 1 a 5)
+│   └── tfi_legajo_31175_legajo_ 31267.ipynb   # notebook principal (Partes 1 a 5)
 ├── scripts/
 │   └── validar_roles.py
 ├── figuras/                          # 10 PNG a 150 dpi
@@ -102,14 +102,14 @@ TFI_Probabilidad-Estadistica-2026/
 ```bash
 python -m pip install -r requirements.txt
 python scripts/validar_roles.py
-# Abrir notebooks/tfi_legajo_31175.ipynb y ejecutar "Reiniciar y ejecutar todo".
+# Abrir notebooks/tfi_legajo_31175_legajo_ 31267.ipynb y ejecutar "Reiniciar y ejecutar todo".
 ```
 
 `scripts/validar_roles.py` verifica los seis roles, `N >= 500`, `2 % <= P(B) <= 50 %`, la ausencia de códigos de no respuesta y el orden de las categorías. La última celda del notebook comprueba los entregables: `OK: df_pob.csv`, `OK: parametros.json`, 10 figuras y `Todos los entregables estan en datos/ y figuras/.`
 
 ### Google Colab
 
-1. Abrir el notebook desde GitHub: <https://colab.research.google.com/github/antonelladluque/TFI_Probabilidad-Estadistica-2026/blob/main/notebooks/tfi_legajo_31175.ipynb>.
+1. Abrir el notebook desde GitHub: <https://colab.research.google.com/github/antonelladluque/TFI_Probabilidad-Estadistica-2026/blob/main/notebooks/tfi_legajo_31175_legajo_%2031267.ipynb>.
 2. Como el cuaderno se abre desde GitHub, la primera celda debe montar Drive, clonar el repo si aún no existe y entrar en él para que `datos/`, `figuras/` y `funciones.py` funcionen:
 
 ```python
