@@ -1,0 +1,314 @@
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla,es-noquoting]{babel}
+\usepackage[margin=2cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{amsmath}
+\usepackage{amssymb}
+
+\graphicspath{{../figuras/}{figuras/}}
+\captionsetup{font=small,labelfont=bf,justification=centering}
+\setlength{\parskip}{6pt}
+\setlength{\parindent}{0pt}
+\renewcommand{\arraystretch}{1.12}
+
+\newcommand{\fuente}[1]{\textbf{Fuente:} #1}
+
+\title{Análisis descriptivo, probabilidad y modelos discretos sobre estimaciones agrícolas\\
+\large Trabajo Final Integrador de Probabilidad y Estadística}
+\author{Legajo 31175 --- Tecnicatura Universitaria en Programación, UTN F.R. Resistencia}
+\date{Noviembre de 2026}
+
+\begin{document}
+\maketitle
+
+\section{Introducción}
+
+Este trabajo aplica los contenidos de las unidades 1, 2, 4 y 5 del programa (con el conteo combinatorio de la unidad 3 como herramienta) sobre una base real de estadística agrícola argentina. La base se transforma en una \emph{población finita conocida}, de modo que cada probabilidad puede calcularse como frecuencia relativa y cada modelo teórico puede contrastarse contra los datos. La campaña analizada es \emph{2024/25}, la última completa en el archivo; la campaña \emph{2025/26} se descarta por tratarse de una cosecha aún en curso. La semilla de todo proceso aleatorio es el legajo: $31175$.
+
+La tabla~\ref{tab:ficha} resume la ficha técnica y la tabla~\ref{tab:roles} los seis roles asignados. Las decisiones metodológicas y su fundamento en el material de la cátedra se documentan en \texttt{informe/decisiones\_metodologicas.md}.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Ficha técnica de la base utilizada.}
+\label{tab:ficha}
+\begin{tabular}{@{}p{3.4cm}p{12.6cm}@{}}
+\toprule
+Campo & Valor \\
+\midrule
+Dataset & Agricultura --- Estimaciones agrícolas; serie de cultivos por campaña, provincia y departamento de Argentina. \\
+Archivo & \texttt{datos/estimaciones\_agricolas.xlsx}, hoja \texttt{Estimaciones}. \\
+Fuente & Dirección de Estimaciones Agrícolas, Ministerio de Economía/MAGyP. \\
+Licencia & Creative Commons Attribution 4.0 (CC BY 4.0). \\
+Descarga & 29/11/2026 (fecha de incorporación al repositorio). \\
+Dimensiones & 162.041 filas $\times$ 12 columnas. \\
+Corte temporal & Campaña \emph{2024/25}: 3.161 filas crudas y 3.031 tras la limpieza. \\
+Unidad de análisis & Una fila: combinación de provincia/departamento/cultivo/campaña. \\
+Pregunta sobre $B$ & ¿Cambia la probabilidad de alto rendimiento ($X \geq 3000$~kg/ha) según el grupo de cultivo y la superficie sembrada? \\
+\bottomrule
+\end{tabular}
+\fuente{MAGyP, \texttt{datos.magyp.gob.ar/dataset/estimaciones-agricolas}; elaboración propia.}
+\end{table}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Roles de las variables sobre la base limpia.}
+\label{tab:roles}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Rol & Variable o derivación & Uso en el análisis \\
+\midrule
+$X$ & Rendimiento (Kg/Ha) & Descriptiva univariada y comparación por grupo. \\
+$W$ & Sup. Cosechada (Ha); \texttt{w\_grupo} en 4 clases & Frecuencias discretas y dispersión. \\
+$G$ & Cultivo $\rightarrow$ 3 grupos & Contingencia, comparación y Bayes. \\
+$O$ & Sup. Sembrada (Ha) $\rightarrow$ \texttt{pd.qcut(q=5)} & Frecuencias acumuladas y partición ordenada. \\
+$B$ & $X \geq 3000$~kg/ha & Probabilidad, Bernoulli, binomial e hipergeométrica. \\
+$U$ & Provincia / Departamento & Conteos por unidad y modelo de Poisson. \\
+\bottomrule
+\end{tabular}
+\fuente{Elaboración propia; ver \texttt{AGENTS.md} y el notebook del TFI.}
+\end{table}
+
+\section{Parte 1 --- Manejo y preparación de datos}
+
+La inspección inicial mostró una base sin filas duplicadas completas, pero con códigos de no respuesta ($-9$, $-1$, $99$, $999$ y cero en magnitudes) y con doce campañas y cinco nombres de departamento convertidos en fechas por Excel. La función de preparación normaliza esos textos, aplica el corte \emph{2024/25}, convierte los códigos en valores faltantes y elimina las filas afectadas. Las variables ordinales se guardan con orden explícito y el evento $B$ como booleano. Dos aserciones internas verifican que no queden rendimientos imposibles ni valores vacíos en los roles.
+
+La superficie sembrada, muy sesgada, se discretizó con cuantiles (\texttt{pd.qcut(q=5)}) en lugar de intervalos de ancho fijo: así las cinco categorías quedan con 607, 609, 604, 606 y 605 casos, y la resuma posterior a \texttt{Baja / Media / Alta} conserva masa en cada rama. El resultado es $N = 3031$ registros y $K = 1102$ casos con $B$, es decir $p = 1102/3031 = 0{,}3635763774331904$.
+
+\textbf{Interpretación contextual.} Cada fila representa un registro real de producción de un departamento y un cultivo en la campaña 2024/25. Al limpiar no se ``mejora'' la base: se evita que un código de ``sin dato'' se lea como hectárea o kilogramo. Trabajar con la población completa ---y no con una muestra--- permite verificar después si cada modelo acierta. La elección de cuantiles para $O$ no cambia $p$, pero evita que la probabilidad total y el teorema de Bayes dependan de una categoría con apenas siete casos.
+
+\section{Parte 2 --- Estadística descriptiva}
+
+La tabla~\ref{tab:resumen} contiene los parámetros poblacionales calculados con $\mathrm{ddof}=0$; los valores completos se guardan en \texttt{datos/parametros.json}. Las figuras~\ref{fig:fo}, \ref{fig:hx}, \ref{fig:bx} y \ref{fig:b_g} muestran las distribuciones de $O$, $W$ y $X$.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Medidas resumen de $X$ y $W$ (población, $\mathrm{ddof}=0$).}
+\label{tab:resumen}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Medida & $X$ (kg/ha) & $W$ (ha) \\
+\midrule
+Media & 2882.110525 & 18774.463543 \\
+Mediana & 2500.0 & 2450.0 \\
+Moda & 2000.0 & 200.0 \\
+P10 / Q1 & 1100.0 / 1600.0 & 150.0 / 450.0 \\
+Q3 / P90 & 3500.0 / 5500.0 & 16250.0 / 50000.0 \\
+Rango / RIC & 10515.0 / 1900.0 & 657196.0 / 15800.0 \\
+Varianza & 3134941.723515 & 2165142736.987041 \\
+Desvío & 1770.576664 & 46531.094302 \\
+CV & 0.6143 & 2.4784 \\
+Asimetría & 1.4525 & 6.0392 \\
+\bottomrule
+\end{tabular}
+\fuente{\texttt{datos/df\_pob.csv} y \texttt{datos/parametros.json}; cálculos propios verificados con numpy/pandas.}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.82\textwidth]{parte2_frecuencias_O_W}
+\caption{Frecuencias de $O$ (categorías ordenadas por superficie sembrada) y de $W$ agrupada en \texttt{w\_grupo}.}
+\fuente{Elaboración propia con \texttt{df\_pob}; $O$ construida con \texttt{pd.qcut(q=5)}.}
+\label{fig:fo}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.80\textwidth]{parte2_histograma_X}
+\caption{Histograma de $X$ con 13 clases según la regla de Sturges.}
+\fuente{Elaboración propia con \texttt{df\_pob}; regla $k=\lceil 1+3{,}322\log_{10}N\rceil$.}
+\label{fig:hx}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{parte2_boxplot_X}
+\caption{Diagrama de caja de $X$; límites $[-1250,\,6350]$~kg/ha.}
+\fuente{Elaboración propia con \texttt{df\_pob}; 202 casos (6,66~\%) fuera de los límites.}
+\label{fig:bx}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.80\textwidth]{parte2_boxplot_X_por_G}
+\caption{Rendimiento según grupo de cultivo $G$.}
+\fuente{Elaboración propia con \texttt{df\_pob}.}
+\label{fig:b_g}
+\end{figure}
+
+\textbf{Interpretación contextual.} En $X$ la media (2882,11~kg/ha) supera a la mediana (2500~kg/ha) y la asimetría es positiva (1,45): una minoría de registros con rendimientos muy altos estira la cola derecha, por lo que la mediana describe mejor al registro típico. En $W$, el coeficiente de variación es 2,48 y la asimetría 6,04: las hectáreas cosechadas van desde 150 en el decil bajo hasta 50000 en el decil alto, porque los departamentos difieren mucho en tamaño. Los 202 valores fuera de $Q1-1{,}5\,RIC$ y $Q3+1{,}5\,RIC$ son rendimientos observables de la campaña, no errores de carga, y se conservan. Entre grupos, la media de Cereales supera a la de Otros cultivos en 1560,5~kg/ha (78,0~\%) y la mediana en 1800~kg/ha (120,0~\%); esta última diferencia es la más representativa por la forma asimétrica de $X$.
+
+\section{Parte 3 --- Conteo y probabilidad en la población}
+
+El experimento es elegir al azar una fila de \texttt{df\_pob}; $\Omega$ tiene 3031 elementos y las probabilidades son frecuencias relativas. Con $A=$ ``el caso es Cereales'' y $B=$ ``alto rendimiento'' se obtuvo $P(B)=0{,}3636$, $P(A\cap B)=0{,}2580$, $P(A\cup B)=0{,}5678$, $P(B^c)=0{,}6364$ y $P(A-B)=0{,}2042$. La regla de la suma y una identidad de De Morgan se verificaron exactamente. La tabla~\ref{tab:pb} muestra cómo se reparte $B$ entre los grupos de cultivo y de superficie; la figura~\ref{fig:conv} ilustra la ley de los grandes números.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Proporción de alto rendimiento por grupo y por categoría ordenada.}
+\label{tab:pb}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Categoría & Casos & Casos con $B$ & $P(B\mid \cdot)$ \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Grupo $G$}} \\
+Cereales & 1401 & 782 & 0.5582 \\
+Oleaginosas & 1196 & 269 & 0.2249 \\
+Otros cultivos & 434 & 51 & 0.1175 \\
+\multicolumn{4}{@{}l}{\emph{Superficie sembrada $o_3$}} \\
+Baja & 1216 & 356 & 0.2928 \\
+Media & 604 & 227 & 0.3758 \\
+Alta & 1211 & 519 & 0.4286 \\
+\bottomrule
+\end{tabular}
+\fuente{\texttt{datos/df\_pob.csv}; agrupamientos por \texttt{G} y \texttt{o\_3}.}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.80\textwidth]{parte3_convergencia}
+\caption{Frecuencia relativa acumulada de $B$ en 10.000 extracciones con reposición; la línea roja es $p=0{,}3636$.}
+\fuente{Simulación propia con semilla 31175.}
+\label{fig:conv}
+\end{figure}
+
+\textbf{Interpretación contextual.} Saber que un registro es de Cereales eleva la chance de alto rendimiento de 36,36~\% a 55,82~\%; en Oleaginosas cae a 22,49~\% y en Otros cultivos a 11,75~\%. Por lo tanto $A$ y $B$ no son independientes: el tipo de cultivo informa sobre el rendimiento. En cambio, ``Cereales'' y ``Oleaginosas'' son excluyentes y, como ambas probabilidades son positivas, no pueden ser independientes. La curva de convergencia oscila al principio y se estabiliza alrededor de $p$: con 10.000 extracciones la frecuencia observada es 0,3656, cercana al valor exacto.
+
+\section{Parte 4 --- Probabilidad total y teorema de Bayes}
+
+La partición $\{Baja, Media, Alta\}$ de $o_3$ es excluyente y exhaustiva: las pertenencias suman 3031 y las intersecciones son cero. La probabilidad total reproduce $P(B)=0{,}363576$ con diferencia $0$ respecto de la Parte 3. La tabla~\ref{tab:bayes} y el árbol de la figura~\ref{fig:arbol} muestran el cálculo inverso.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Probabilidad total y teorema de Bayes sobre la partición $o_3$.}
+\label{tab:bayes}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Categoría & $P(E_i)$ & $P(B\mid E_i)$ & $P(E_i)P(B\mid E_i)$ & $P(E_i\mid B)$ \\
+\midrule
+Baja & 0.4012 & 0.2928 & 0.1175 & 0.3230 \\
+Media & 0.1993 & 0.3758 & 0.0749 & 0.2060 \\
+Alta & 0.3995 & 0.4286 & 0.1712 & 0.4710 \\
+\bottomrule
+\end{tabular}
+\fuente{\texttt{datos/df\_pob.csv}; posterior calculada con la función propia \texttt{bayes} y verificada con \texttt{pd.crosstab}.}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{parte4_arbol}
+\caption{Árbol de probabilidades: priori por categoría de $o_3$, verosimilitud de $B$ y probabilidad de cada camino.}
+\fuente{Elaboración propia con \texttt{df\_pob}; las seis hojas suman 1,0.}
+\label{fig:arbol}
+\end{figure}
+
+\textbf{Interpretación contextual.} La categoría \emph{Alta} tiene la mayor verosimilitud ($P(B\mid Alta)=0{,}4286$) y también la mayor contribución al posterior ($P(Alta\mid B)=0{,}4710$): casi la mitad de los registros con alto rendimiento proviene de las superficies sembradas más grandes. \emph{Baja} es la categoría más frecuente (40,12~\%) y por eso aporta 32,30~\% de los casos con $B$, pese a tener la tasa interna más baja (29,28~\%). \emph{Media} aporta 20,60~\%. Este resultado muestra que en Bayes el peso previo y la verosimilitud importan por igual: una tasa alta en un grupo pequeño no domina automáticamente el posterior.
+
+\section{Parte 5 --- Variables aleatorias discretas y modelos}
+
+Se estudian tres conteos: $Y$, cantidad de casos con $B$ por unidad $U$; $Z$, casos con $B$ en diez extracciones con reposición; y el mismo conteo sin reposición. Las figuras~\ref{fig:pmfY} a \ref{fig:sim} y las tablas~\ref{tab:modelos}, \ref{tab:poisson} y \ref{tab:simulacion} presentan los resultados.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.80\textwidth]{parte5_pmf_cdf_Y}
+\caption{PMF y CDF empíricas de $Y$ = casos con $B$ por unidad $U$ (322 unidades).}
+\fuente{Elaboración propia con \texttt{df\_pob}; $E(Y)=3{,}42236$ y $Var(Y)=6{,}54832$.}
+\label{fig:pmfY}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.80\textwidth]{parte5_pmf_binomial}
+\caption{PMF de $Z\sim \mathrm{Binomial}(10,\,p)$, con $p=0{,}3636$.}
+\fuente{Función propia con \texttt{math.comb}; diferencia máxima frente a scipy: $1{,}39\times10^{-16}$.}
+\label{fig:binom}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Binomial frente a hipergeométrica para diez extracciones ($N=3031$, $K=1102$).}
+\label{tab:modelos}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Probabilidad & Binomial & Hipergeométrica & Diferencia \\
+\midrule
+$P(Z=0)$ & 0.010901 & 0.010809 & 0.000092 \\
+$P(Z=1)$ & 0.062275 & 0.062037 & 0.000238 \\
+$P(Z=2)$ & 0.160094 & 0.160001 & 0.000093 \\
+$P(Z\geq 1)$ & 0.989099 & 0.989191 & 0.000092 \\
+\bottomrule
+\end{tabular}
+\fuente{\texttt{scipy.stats.binom} e \texttt{hypergeom} con los parámetros de \texttt{parametros.json}.}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.80\textwidth]{parte5_poisson_vs_empirica}
+\caption{PMF empírica de $Y$ frente a $\mathrm{Poisson}(\lambda=3{,}42236)$.}
+\fuente{Elaboración propia con \texttt{df\_pob} y \texttt{scipy.stats.poisson}.}
+\label{fig:poisson}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Frecuencias observadas de $Y$ y frecuencias esperadas por Poisson.}
+\label{tab:poisson}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+$y$ & Observada & Esperada (Poisson) \\
+\midrule
+0 & 35 & 10.51 \\
+1 & 50 & 35.96 \\
+2 & 46 & 61.54 \\
+3 o más & 191 & 213.99 \\
+\bottomrule
+\end{tabular}
+\fuente{\texttt{df\_pob} y \texttt{scipy.stats.poisson}; $\lambda=3{,}42236$, $Var(Y)=6{,}54832$ ($\mathrm{ddof}=0$).}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.86\textwidth]{parte5_simulacion_modelos}
+\caption{PMF teóricas y simuladas: binomial con reposición e hipergeométrica sin reposición.}
+\fuente{10.000 replicas con semilla 31175.}
+\label{fig:sim}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Verificación de medias y varianzas por simulación (10.000 muestras de $n=10$).}
+\label{tab:simulacion}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Modelo & $E$ teórica & $E$ simulada & $Var$ teórica & $Var$ simulada \\
+\midrule
+Binomial (con reposición) & 3.6358 & 3.6145 & 2.3139 & 2.3387 \\
+Hipergeométrica (sin reposición) & 3.6358 & 3.6021 & 2.3070 & 2.3144 \\
+\bottomrule
+\end{tabular}
+\fuente{Simulación con \texttt{np.random.default\_rng(31175)} y parámetros de \texttt{parametros.json}.}
+\end{table}
+
+\textbf{Interpretación contextual.} Por unidad $U$ hay en promedio 3,42236 casos de alto rendimiento, pero la varianza es 6,54832: hay departamentos con ningún caso y otros con hasta trece. Esa sobredispersión explica que Poisson no ajuste bien: subcuenta los ceros (10,51 esperados frente a 35 observados) y sobrecuenta los valores intermedios. La aproximación de $\mathrm{Binomial}(100,p)$ por $\mathrm{Poisson}(100p)$ tampoco corresponde aquí, porque $p=0{,}3636$ no es chica ($P(Z\leq 50)$: 0,9981 frente a 0,9875). En cambio, diez extracciones de una población de 3031 implican $n/N=0{,}0033$, muy por debajo del 5~\%: la binomial y la hipergeométrica casi coinciden (diferencias del orden de $10^{-4}$). Las simulaciones confirman las medias y varianzas teóricas de ambos esquemas, con desvíos pequeños y reproducibles por la semilla fija.
+
+\section{Conclusiones}
+
+Sobre 3031 registros de la campaña 2024/25, el 36,36~\% presenta alto rendimiento. El rendimiento es asimétrico a la derecha y depende del cultivo: los cereales casi duplican la tasa de los otros cultivos. La superficie sembrada ordenada aporta señal adicional: entre quienes tienen $B$, el 47,10~\% proviene de la categoría alta de superficie. Los modelos discretos se comportan según sus supuestos: la binomial describe las diez extracciones con reposición, la hipergeométrica es prácticamente idéntica por el bajo fractionamiento de la población, y Poisson queda descartado para $Y$ por sobredispersión y para la aproximación binomial por un $p$ elevado. El proceso completo es reproducible con la semilla 31175 y todos los resultados pueden verificarse contra la población conocida.
+
+\section*{Anexo A --- Entregables y reproducibilidad}
+
+El notebook \texttt{notebooks/tfi\_legajo\_31175.ipynb} contiene el desarrollo íntegro de las cinco partes y guarda \texttt{datos/df\_pob.csv} y \texttt{datos/parametros.json}. Genera además diez figuras en \texttt{figuras/}, todas exportadas a 150~dpi; las mismas que se incluyen en este informe. \texttt{scripts/validar\_roles.py} verifica de forma independiente los roles, $N\geq500$, $2\%\leq P(B)\leq50\%$, la ausencia de códigos de no respuesta y el orden de las categorías. Para ejecutar en Google Colab, el cuaderno se abre desde GitHub, se monta Drive, se clona el repositorio si aún no existe y se entra en la carpeta del proyecto antes de ejecutar todo; los pasos están detallados en \texttt{README.md}. Las decisiones metodológicas, incluida la elección de cuantiles para $O$, están justificadas en \texttt{informe/decisiones\_metodologicas.md}.
+
+\end{document}
