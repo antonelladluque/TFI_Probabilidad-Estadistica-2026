@@ -1,14 +1,14 @@
 # Decisiones metodológicas del TFI
 
-**Integrantes:** Luque, Antonella Desirée (Legajo `31175`) · Reviriego, Maria Florencia (Legajo `31267`) · **Semilla:** `31175` (sin cambios).
+**Integrantes:** Luque, Antonella Desirée (Legajo `31175`) · Reviriego, Maria Florencia (Legajo `31267`) · **Semilla de simulación:** `31175`.
 
-Este documento registra las decisiones del trabajo sobre `datos/estimaciones_agricolas.xlsx` y las vincula con el marco teórico de los PDFs de `material_catedra/` y con `consignas.pdf`. La decisión sobre la construcción de `O`, que estaba pendiente, quedó resuelta y aplicada (sección 1).
+Este documento complementa el informe final (`informe/informe_tfi.pdf`) al registrar las decisiones metodológicas adoptadas sobre `datos/estimaciones_agricolas.xlsx` y vincularlas con el marco teórico de los PDFs de `material_catedra/` y con `consignas.pdf`. La decisión sobre la construcción de `O` quedó resuelta y aplicada (sección 1).
 
 Población de trabajo: `df_pob`, con `N = 3031` filas de la campaña `2024/25`, `p = P(B) = 1102/3031 = 0,3636`.
 
 ## 1. Decisión aplicada: cómo construir `O`
 
-**Se reemplazó `pd.cut` por `pd.qcut(..., q=5)` en la construcción de `O`, y se mantuvo el colapso posterior a `o_3` con `Baja` / `Media` / `Alta`.** El cambio se aplicó en `funciones.py` y en `scripts/validar_roles.py`. `AGENTS.md` ya describía `qcut`, así que solo se actualizó `P(B)` por `o_3`. La decisión fue aceptada por el titular del legajo el 29/11/2026.
+**Se reemplazó `pd.cut` por `pd.qcut(..., q=5)` en la construcción de `O`, y se mantuvo el colapso posterior a `o_3` con `Baja` / `Media` / `Alta`.** El cambio se aplicó en `funciones.py` y en `scripts/validar_roles.py`, con el consiguiente ajuste de `AGENTS.md` y de los valores de `P(B)` por `o_3`.
 
 ### Comparación en la base trabajada
 
@@ -31,7 +31,7 @@ Las cinco categorías de `O` muestran con más claridad el problema: con `pd.cut
 
 ### Alcance aplicado
 
-Se actualizó `O` en `funciones.py` y en `scripts/validar_roles.py`, se ajustó `P(B)` por `o_3` en `AGENTS.md` y se reejecutó el notebook. `N`, `K`, `p`, `G`, `B` y `U` no se modifican. Cambiaron las frecuencias de `O`, la tabla de probabilidad total/Bayes y la figura `parte2_frecuencias_O_W.png`.
+Se actualizó `O` en `funciones.py` y en `scripts/validar_roles.py`, se ajustó `P(B)` por `o_3` en `AGENTS.md` y se volvió a ejecutar el notebook. `N`, `K`, `p`, `G`, `B` y `U` no se modifican. Cambiaron las frecuencias de `O`, la tabla de probabilidad total/Bayes y la figura `parte2_frecuencias_O_W.png`.
 
 ## 2. Decisiones ya aplicadas
 
@@ -60,7 +60,7 @@ Se actualizó `O` en `funciones.py` y en `scripts/validar_roles.py`, se ajustó 
 
 ### Verificación de la ejecución
 
-La ejecución completa del notebook en Colab confirmó las decisiones 9, 15, 16 y 20: ningún `assert` falló, `media`/`varianza_pob`/`mediana` coinciden con `numpy`/`pandas` (diferencias `0`, `1,21e-08` y `0`), `pmf_binomial` coincide con `scipy.stats.binom.pmf` (diferencia máxima `1,39e-16`) y se generaron los 10 PNG con `dpi=150`. Esa verificación se repitió en la ejecución local posterior a aplicar `pd.qcut` en `O`: `N`, `K` y `p` siguen siendo 3031, 1102 y 0,3636.
+La ejecución completa del notebook confirmó las decisiones 9, 15, 16 y 20: ningún `assert` falló, `media`/`varianza_pob`/`mediana` coinciden con `numpy`/`pandas` (diferencias `0`, `1,21e-08` y `0`), `pmf_binomial` coincide con `scipy.stats.binom.pmf` (diferencia máxima `1,39e-16`) y se generaron los 10 PNG con `dpi=150`. La verificación se repitió en la ejecución local posterior a aplicar `pd.qcut` en `O`: `N`, `K` y `p` siguen siendo 3031, 1102 y 0,3636.
 
 ## 3. Fuentes consultadas
 
