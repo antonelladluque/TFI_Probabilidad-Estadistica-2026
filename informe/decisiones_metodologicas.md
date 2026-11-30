@@ -1,4 +1,6 @@
-# Decisiones metodológicas del TFI — Legajo 31175
+# Decisiones metodológicas del TFI
+
+**Integrantes:** Luque, Antonella Desirée (Legajo `31175`) · Reviriego, Maria Florencia (Legajo `31267`) · **Semilla:** `31175` (sin cambios).
 
 Este documento registra las decisiones del trabajo sobre `datos/estimaciones_agricolas.xlsx` y las vincula con el marco teórico de los PDFs de `material_catedra/` y con `consignas.pdf`. La decisión sobre la construcción de `O`, que estaba pendiente, quedó resuelta y aplicada (sección 1).
 

@@ -1,6 +1,10 @@
 # TFI — Probabilidad y Estadística con datos agrícolas reales
 
-**Legajo / semilla:** `31175` · **Campaña analizada:** `2024/25` · **Carrera:** Tecnicatura Universitaria en Programación, UTN F.R. Resistencia.
+**Integrantes**
+- Luque, Antonella Desirée — Legajo `31175`
+- Reviriego, Maria Florencia — Legajo `31267`
+
+**Semilla:** `31175` (se mantiene sin cambios) · **Campaña analizada:** `2024/25` · **Carrera:** Tecnicatura Universitaria en Programación, UTN F.R. Resistencia.
 
 Trabajo Final Integrador de Probabilidad y Estadística. La base limpia `datos/df_pob.csv` se trata como una **población finita conocida** (`N = 3031`): las probabilidades son frecuencias relativas y toda varianza o desvío se calcula con `ddof=0`. Cada extracción o simulación usa `rng = np.random.default_rng(31175)`.
 
